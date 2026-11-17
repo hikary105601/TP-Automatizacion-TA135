@@ -3,11 +3,14 @@
 
 enum variables_observador{
   angEst,      // angulo de barra estimado
-  angReal,     // angulo imu
   velEst,      // velocidad angular estimada
-  velReal      // velocidad angular giroscopo
+  biasEst,     // sesgo de velocidad angular
+  angReal,     // angulo imu
+  velReal,     // velocidad angular giroscopo
+  accionControl
 };
 
 void actualizar_estimadas(float* datos_observador);
+void act_est_aument(float* datos_observador);
 
 #endif

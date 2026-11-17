@@ -1,29 +1,63 @@
 #include "Observador.h"
+#include <Arduino.h>
 
-float A_d[2][2] = {{0,1}, {-116.0, -18.29}};
-float B_d[2] = {0, 72.768};
-float C_d[2] = {1, 0};
-float D_d = 0.0;
-float L[2] = {0.5456, -0.0469};
+// ---------- Matrices Observador ----------
+float A_d[2][2] = {{1.00,0.02}, {-2.32, 0.634}};
+float B_d[2] = {0, 1.455};
+//float C_d[2] = {1, 0};
+float L[2] = {0.7700, 1.9575}; // obs 4 veces más rápido que controlador
 
-float angulo_est(float* datos_observador){ // angulo de barra estimado =C.x^ + D.u
-  return C_d[0]*datos_observador[angEst] + C_d[1]*datos_observador[velEst]; //  + D pero D=0
-}
-
-void actualizar_estimadas(float* datos_observador){ // asume datos_observador reales actualizados previamente
-  float estimador[2]; //
+// ---------- Matrices Observador Bias ----------
+float Ad_aug[3][3] = {
+  {1.0000, 0.0200, 0},
+  {-2.3200, 0.6342, 0},
+  {0, 0, 1.0000}  };
+float Bd_aug[3] = {0, 1.4554, 0};
+//float Cd_aug[3][2] = {{1, 0, 0},  {0, 1, 1} };
+float L_aug[3][2]={
+  {0.4972, -0.0867},
+  {-1.9948, 0.1347},
+  {0.0940, 0.3080}  };
+   
+void actualizar_estimadas(float* datos_observador){
+  float estimador[2];
   float A_aux[2]; // A_d x^_k
   float B_aux[2]; // B_d u_k
   float L_aux[2]; // L (y_k - y^_k)
-  float e_y = datos_observador[angReal] - angulo_est(datos_observador); // asume que datos_observador[andReal] fue actualizado
+  float e_y = datos_observador[angReal] - datos_observador[angEst];  // Cx
 
   for(int i=0; i < 2; i++){
     A_aux[i] = A_d[i][0] * datos_observador[angEst] + A_d[i][1] * datos_observador[velEst];
-    B_aux[i] = B_d[i] * datos_observador[angReal];
+    B_aux[i] = B_d[i] *  datos_observador[accionControl];
     L_aux[i] = L[i] * e_y;
 
-    estimador[i] = A_aux[i] + B_aux[i] + L_aux[i];
+    estimador[i] = A_aux[i] + B_aux[i] + L_aux[i]; 
   }
   datos_observador[angEst] = estimador[0];
   datos_observador[velEst] = estimador[1];
+}
+
+void act_est_aument(float* datos_observador){
+  float A_aux[3] = {};
+  float B_aux[3] = {};
+  float L_aux[3] = {};
+  float e_y[2];
+  e_y[0] = datos_observador[angReal] - datos_observador[angEst];
+  e_y[1] = datos_observador[velReal] - (datos_observador[velEst]+ datos_observador[biasEst]); // velReal - (est + bias)?
+
+  for(int fila=0; fila < 3; fila++){
+    for(int col=0; col < 3; col++){ // A es 3x3
+      A_aux[fila] += Ad_aug[fila][col]*datos_observador[col];
+    }
+
+    B_aux[fila] = Bd_aug[fila]*datos_observador[accionControl]; // B es 3x1
+    
+    for(int col=0; col < 2; col++){ // L es 3x2
+      L_aux[fila] += L_aug[fila][col]*e_y[col];
+    }
+  }
+
+  for(int fila=0; fila < 3; fila++){
+    datos_observador[fila] = A_aux[fila] + B_aux[fila] + L_aux[fila];
+  }
 }
