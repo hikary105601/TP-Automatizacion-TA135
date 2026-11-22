@@ -37,7 +37,7 @@ float derivativo_acumulado;
 float integral_acumulado;
 
 //circular_t e = crear_cola(3); // posición de carrito
-//circular_t u = crear_cola(3); // angulo de servo
+circular_t u_obs = crear_cola(3); // angulo de servo
 float e[3]={};
 float u[3]={};
 
@@ -86,7 +86,7 @@ void setup() {
   integral_acumulado = 0.0;
   
  // cola_init(&e);
-  //cola_init(&u);
+  cola_init(&u_obs);
 
   for(int i=0; i<6; i++){
     datos_observador[i] = 0.0;
@@ -96,12 +96,12 @@ void setup() {
   ref_barra = 0.0;
 
   t_envio = 0;  // ciclo transferencia datos a simulink
-  t_servo = 0;
-  t_sonar = 0;
+  t_servo = 0;  // ciclo cuadradas servo
+  t_sonar = 0;  // ciclo lecturas sonar
 
   t_inicio_loop = micros();
 }
-
+float error_barra=0;
 void loop() {
   t_actual = micros();
 
@@ -118,24 +118,20 @@ void loop() {
     
     
     actualizar_estimadas(datos_observador);
-    act_est_aument(observador_bias);
+    //act_est_aument(observador_bias);
 
     datos_observador[angReal] = filter_angle;
     datos_observador[velReal] = -degrees(g.gyro.x) - desvio_gyro; // negativo porque la IMU está al revés, degrees porque gyro devuelve radianes
-    observador_bias[angReal] = filter_angle;
-    observador_bias[velReal] = -degrees(g.gyro.x) - 30;
+    //observador_bias[angReal] = filter_angle;
+    //observador_bias[velReal] = -degrees(g.gyro.x) - 30; // bias artificial de -30°
 
-    //posicion = referencia_d - distancia;
-    //float error_pos = referencia_p - posicion;
-    //encolar(error_pos, &e);
-    //float e0 = dato_n(e,0);
-    //float e1 = dato_n(e,1);
-    //float control = control_pd(&derivativo_acumulado, e0,e1);
 
-    //float error_barra = ref_barra - x_aug[ang_barra]; //y=ang_barra
-    //actualizar_var_est(x_aug, observador_bias[angEst], observador_bias[velEst], error_barra);
-    //control_anidado(x_aug, error_barra);
+    error_barra = ref_barra - datos_observador[angEst];
+    actualizar_var_est(x_aug, datos_observador[angEst], datos_observador[velEst], error_barra);
+    encolar(control_anidado(x_aug, error_barra), &u_obs);
 
+// ==================== TP4 ====================
+/*
     e[2] = e[1];
     e[1] = e[0];
     e[0] = 0.0 - filter_angle;
@@ -145,16 +141,16 @@ void loop() {
     u[0] = control_bilinear(e, u);
 
     servo_angulo(servo, u[0]);
-    Serial.println(u[0]);
+*/
+// ==============================================
 
-    //datos_observador[accionControl] = dato_n(u,0);
+    datos_observador[accionControl] = dato_n(u_obs,0);
     //observador_bias[accionControl] = dato_n(u,0);
-    
+    servo_angulo(servo, datos_observador[accionControl]);
   }
 
   if(t_actual - t_servo >= MICROS_SERVO){ // cuadrada servos
     t_servo += MICROS_SERVO;
-/*
     if(servo_up && servo_down){ // 11
       ref_barra = 0.0;
       //servo_angulo(servo, 0.0);
@@ -172,16 +168,15 @@ void loop() {
       //servo_angulo(servo, 10.0);
       servo_down = true; // 11
     }
-    encolar(servo.read()-90, &u); // Resto 90° para centrar en 0°
-*/  
+    //encolar(servo.read()-90, &u); // Resto 90° para centrar en 0°
   }
 
   if (t_actual - t_envio >= MICROS_ENVIO) {
     t_envio += MICROS_ENVIO;
     float aux[2];
-    aux[0]=e[0];
-    aux[1]=u[0];
-    //matlab_send(aux, 2);
+    aux[0] = ref_barra;
+    aux[1] = error_barra; //datos_observador[accionControl];
+    matlab_send(aux,2);
   }
 
 }
