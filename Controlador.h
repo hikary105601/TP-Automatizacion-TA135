@@ -1,6 +1,18 @@
 #ifndef Controlador_h
 #define Cotrolador_h
 
+#include "Herramientas.h"
+
+enum variables_estado{
+  ang_barra,
+  vel_barra,
+  q
+};
+
+void actualizar_var_est(float* x_aug, float ang, float vel, float e);
+float control_anidado(float x_aug[3], float e);
+
+//float control_bilinear(circular_t e, circular_t u);
 float control_bilinear(float* e, float* u);
 
 float control_p(float e0);

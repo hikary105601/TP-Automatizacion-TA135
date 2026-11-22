@@ -15,9 +15,9 @@ float Ad_aug[3][3] = {
 float Bd_aug[3] = {0, 1.4554, 0};
 //float Cd_aug[3][2] = {{1, 0, 0},  {0, 1, 1} };
 float L_aug[3][2]={
-  {0.4972, -0.0867},
-  {-1.9948, 0.1347},
-  {0.0940, 0.3080}  };
+  {0.4931, 0.1299},
+  {-2.7330, 0.1917},
+  {0.0956, 0.1352}  };
    
 void actualizar_estimadas(float* datos_observador){
   float estimador[2];

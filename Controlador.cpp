@@ -1,8 +1,30 @@
 #include "Controlador.h"
 #include "MisConstantes.h"
 
-float control_bilinear(float* e, float* u){ //entra error (e), sale servo (u)
-  return 11.44*e[0] - 18.35*e[1] + 7.356*e[2] + 0.6667*u[1]+0.3333*u[2];
+
+static float T = MICROS_50HZ / MICROS_EN_SEG;
+
+// K y H que conforman K_aumentado con acción integral
+float K[2] = {-3.1017 -0.1398};
+float H = 21.5896;
+
+void actualizar_var_est(float* x_aug, float ang, float vel, float e){
+  x_aug[ang_barra] = ang;
+  x_aug[vel_barra] = vel;
+  x_aug[q] += T*e;
+}
+
+float control_anidado(float x_aug[3], float e){ 
+  return K[ang_barra]*x_aug[ang_barra] + K[vel_barra]*x_aug[vel_barra] + H*x_aug[q];
+}
+
+float control_bilinear(float* e, float*  u){
+  //return 3.746*e[0] - 6.007*e[1] + 2.408*e[2] + 0.6667*u[1] + 0.3333*u[2]; // w_gc=11 respuesta lenta
+  return 3.01*e[0] - 4.826*e[1] + 1.935*e[2] + 0.6667*u[1] + 0.3333*u[2]; // w_gc=22
+  
+  // servo         3.746 z^2 - 6.007 z + 2.408
+  //--------- = ----------------------------------- con w_gc=11, cercana a frec natural
+  // barra           z^2 - 0.6667 z - 0.3333
 }
 
 float control_p(float e0){ // error de posición en instante k

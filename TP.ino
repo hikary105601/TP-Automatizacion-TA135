@@ -26,6 +26,9 @@ float desvio_gyro;
 enum variables_regresion {Y, U};
 float datos_regresion[2]; // [y_n u_n]
 
+float ref_barra;
+float x_aug[3] = {};
+
 float referencia_d = 16.0;
 float referencia_p = 0.0;
 float distancia;
@@ -33,11 +36,13 @@ float posicion;
 float derivativo_acumulado;
 float integral_acumulado;
 
-circular_t e = crear_cola(3); // posición de carrito
-circular_t u = crear_cola(3); // angulo de servo
+//circular_t e = crear_cola(3); // posición de carrito
+//circular_t u = crear_cola(3); // angulo de servo
+float e[3]={};
+float u[3]={};
 
-float datos_observador[6];
-float observador_bias[6];
+float datos_observador[6] = {};
+float observador_bias[6] = {};
 
 void setup() {
   Serial.begin(115200);
@@ -80,13 +85,15 @@ void setup() {
   derivativo_acumulado = 0.0;
   integral_acumulado = 0.0;
   
-  cola_init(&e);
-  cola_init(&u);
+ // cola_init(&e);
+  //cola_init(&u);
 
   for(int i=0; i<6; i++){
     datos_observador[i] = 0.0;
     observador_bias[i] = 0.0;
   }
+
+  ref_barra = 0.0;
 
   t_envio = 0;  // ciclo transferencia datos a simulink
   t_servo = 0;
@@ -107,7 +114,7 @@ void loop() {
     t_inicio_loop += MICROS_50HZ;
 
     mpu.getEvent(&a, &g, &temp);
-    filter_angle = get_angle_filter(a, g, filter_angle, desvio_accel, desvio_gyro);
+    filter_angle = get_angle_filter(a, g, filter_angle, 0.0, 0.0);
     
     
     actualizar_estimadas(datos_observador);
@@ -116,51 +123,65 @@ void loop() {
     datos_observador[angReal] = filter_angle;
     datos_observador[velReal] = -degrees(g.gyro.x) - desvio_gyro; // negativo porque la IMU está al revés, degrees porque gyro devuelve radianes
     observador_bias[angReal] = filter_angle;
-    observador_bias[velReal] = -degrees(g.gyro.x) - desvio_gyro;
+    observador_bias[velReal] = -degrees(g.gyro.x) - 30;
 
-    posicion = referencia_d - distancia;
-    float error_pos = referencia_p - posicion;
-    encolar(error_pos, &e);
-    float e0 = dato_n(e,0);
-    float e1 = dato_n(e,1);
+    //posicion = referencia_d - distancia;
+    //float error_pos = referencia_p - posicion;
+    //encolar(error_pos, &e);
+    //float e0 = dato_n(e,0);
+    //float e1 = dato_n(e,1);
     //float control = control_pd(&derivativo_acumulado, e0,e1);
-    
-    //encolar(control, &u);
-    //servo_angulo(servo, dato_n(u,0));
 
-    datos_observador[accionControl] = dato_n(u,0);
-    observador_bias[accionControl] = dato_n(u,0);
+    //float error_barra = ref_barra - x_aug[ang_barra]; //y=ang_barra
+    //actualizar_var_est(x_aug, observador_bias[angEst], observador_bias[velEst], error_barra);
+    //control_anidado(x_aug, error_barra);
+
+    e[2] = e[1];
+    e[1] = e[0];
+    e[0] = 0.0 - filter_angle;
+
+    u[2] = u[1];
+    u[1] = u[0];
+    u[0] = control_bilinear(e, u);
+
+    servo_angulo(servo, u[0]);
+    Serial.println(u[0]);
+
+    //datos_observador[accionControl] = dato_n(u,0);
+    //observador_bias[accionControl] = dato_n(u,0);
+    
   }
 
   if(t_actual - t_servo >= MICROS_SERVO){ // cuadrada servos
     t_servo += MICROS_SERVO;
-    
+/*
     if(servo_up && servo_down){ // 11
-      servo_angulo(servo, 0.0);
+      ref_barra = 0.0;
+      //servo_angulo(servo, 0.0);
       servo_up = false; // 01
     }else if(!servo_up && servo_down){ // 01
-      servo_angulo(servo, -10.0);
+      ref_barra = 5.0;
+      //servo_angulo(servo, -10.0);
       servo_down = false; // 00
     }else if(!servo_up && !servo_down){ // 00
-      servo_angulo(servo, 0.0);
+      ref_barra = 0.0;
+      //servo_angulo(servo, 0.0);
       servo_up = true; // 10
     }else if(servo_up && !servo_down){ // 10
-      servo_angulo(servo, 10.0);
+      ref_barra = -5.0;
+      //servo_angulo(servo, 10.0);
       servo_down = true; // 11
     }
     encolar(servo.read()-90, &u); // Resto 90° para centrar en 0°
+*/  
   }
 
   if (t_actual - t_envio >= MICROS_ENVIO) {
     t_envio += MICROS_ENVIO;
-
-    float aux[4];
-    aux[0] = datos_observador[velReal];
-    aux[1] = datos_observador[velEst];
-    aux[2] = observador_bias[velEst] + observador_bias[biasEst];
-    aux[3] = observador_bias[biasEst];
-    matlab_send(aux,4);
-    //matlab_send(datos_observador, 6);
+    float aux[2];
+    aux[0]=e[0];
+    aux[1]=u[0];
+    //matlab_send(aux, 2);
   }
 
 }
