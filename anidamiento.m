@@ -38,7 +38,7 @@ s2 = -9.9945 - 6.0616i;
 z1 = exp(s1*T);
 z2 = exp(s2*T);
 %para z3 uso s=0 o z=1 ligeramente corrido por si se desestabiliza
-P = [z1 z2 0.95];
+P = [z1 z2 0.9];
 
 K_int = -place(A_int, B_int, P) % A-BK_in
 eig(A_int + B_int*K_int)

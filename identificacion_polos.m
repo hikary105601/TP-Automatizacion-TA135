@@ -130,7 +130,7 @@ grid on;
 hold off;
 %% == Planta Completa ==
  sys_completo = Psb*Pbc;
- sys_pade = sys_completo*((1-0.04*s)/(1+0.04*s)); % agrego retardo
+ sys_pade = sys_completo*((1-0.01*s)/(1+0.01*s)); % agrego retardo
  
  [y_sin_retardo, ~] = lsim(sys_completo, u_n, tiempo');
  [y_pade, ~] = lsim(sys_pade, u_n, tiempo');

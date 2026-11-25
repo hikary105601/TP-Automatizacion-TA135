@@ -1,6 +1,6 @@
 #include "Observador.h"
 #include <Arduino.h>
-
+/*
 // ---------- Matrices Observador ----------
 float A_d[2][2] = {{1.00,0.02}, {-2.32, 0.634}};
 float B_d[2] = {0, 1.455};
@@ -58,6 +58,47 @@ void act_est_aument(float* datos_observador){
   }
 
   for(int fila=0; fila < 3; fila++){
+    datos_observador[fila] = A_aux[fila] + B_aux[fila] + L_aux[fila];
+  }
+}
+
+*/
+
+
+ // ================= TP3 =================
+ 
+ float A_tp [4][4] = {{1.0000, 0.0200, 0, 0},
+                      {0, 0.9486, -0.3364, 0},
+                      {0, 0, 1.0000, 0.0200},
+                      {0, 0, -2.3200, 0.6342}};
+float B_tp [4] = {0, 0, 0, 0.0254};
+float L_tp[4][2] = {{0.3411, 0.3340}, 
+                 {0.1093, -0.1901},
+                 {0.0012, 0.3319},
+                 {1.6770, -2.2963}};
+
+
+void act_obs_tp(float* datos_observador){
+  float A_aux[4] = {};
+  float B_aux[4] = {};
+  float L_aux[4] = {};
+  float e_y[2];
+  e_y[0] = datos_observador[posReal] - datos_observador[posEst]; // posicion
+  e_y[1] = datos_observador[angReal] - datos_observador[angEst]; // angulo
+
+  for(int fila=0; fila < 4; fila++){
+    for(int col=0; col < 4; col++){ 
+      A_aux[fila] += A_tp[fila][col]*datos_observador[col];
+    }
+
+    B_aux[fila] = B_tp[fila]*datos_observador[accionControl];
+    
+    for(int col=0; col < 2; col++){ // L es 4x2
+      L_aux[fila] += L_tp[fila][col]*e_y[col];
+    }
+  }
+
+  for(int fila=0; fila < 4; fila++){
     datos_observador[fila] = A_aux[fila] + B_aux[fila] + L_aux[fila];
   }
 }

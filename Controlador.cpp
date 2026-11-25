@@ -5,8 +5,8 @@
 static float T = MICROS_50HZ / MICROS_EN_SEG;
 
 // K y H que conforman K_aumentado con acción integral
-float K[2] = {-0.5897 -0.0402};
-float H = 3.8518;
+float K[2] = {-1.2328   -0.0746}; //-0.5897 -0.0402
+float H = 7.7035; // 3.8518;
 
 void actualizar_var_est(float* x_aug, float ang, float vel, float e){
   x_aug[ang_barra] = ang;

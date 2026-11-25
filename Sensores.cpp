@@ -7,7 +7,7 @@ static float dt = MICROS_50HZ / MICROS_EN_SEG; // diferencial de tiempo para el 
 
 float get_angle_gyro(sensors_event_t g, float last_approx, float desvio_g){ //,
   
-  float x = -degrees(g.gyro.x) - desvio_g; // rad/s
+  float x = -g.gyro.x - desvio_g; // rad/s
   float angulo_gx = last_approx + x * dt; 
 
   return angulo_gx;
@@ -17,7 +17,7 @@ float get_angle_acceleration(sensors_event_t a, float desvio_a){
 
   float y = a.acceleration.y; // horizontal
   float z = -a.acceleration.z; // vertical
-  float angulo = degrees(atan2(y,z)); // va de -180 a +180
+  float angulo = atan2(y,z); // va de -pi a pi
 
   return angulo - desvio_a; // 0 si componentes hacia abajo
 }
