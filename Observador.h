@@ -13,13 +13,13 @@ enum variables_observador{ // practica
 */
 
 enum var_observador_tp3{ // TP3
-  posEst,      // posición carrito
-  velLinEst,      // velocidad carrito
-  angEst,      // angulo de barra estimado
-  velAngEst,    // velocidad angular estimada
-  posReal,     // posicion sonar
-  angReal,     // angulo imu
-  accionControl
+  posEst,      // posición carrito [cm]
+  velLinEst,      // velocidad carrito [cm/s?]
+  angEst,      // angulo de barra estimado [rad]
+  velAngEst,    // velocidad angular estimada [rad/s]
+  posReal,     // posicion sonar [cm]
+  angReal,     // angulo imu [rad]
+  accionControl // angulo servo [°]
 };
 
 

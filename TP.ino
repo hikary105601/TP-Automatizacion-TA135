@@ -109,23 +109,22 @@ void loop() {
 
   if(t_actual - t_servo >= MICROS_SERVO){ // cuadrada servos
     t_servo += MICROS_SERVO;
+    float comando_servo;// grados
     if(servo_up && servo_down){ // 11
-      servo_angulo(servo, -9.5);
-      observador_tp3[accionControl] = -9.5;
+      comando_servo = -8;
       servo_up = false; // 01
     }else if(!servo_up && servo_down){ // 01
-      servo_angulo(servo, -9.5);
-      observador_tp3[accionControl] = -9.5;
+      //comando_servo = -9;
       servo_down = false; // 00
     }else if(!servo_up && !servo_down){ // 00
-      servo_angulo(servo, 3.5);
-      observador_tp3[accionControl] = -3.3;
+      comando_servo = 5;
       servo_up = true; // 10
     }else if(servo_up && !servo_down){ // 10
-      servo_angulo(servo, 3.5);
-      observador_tp3[accionControl] = -3.3;
+      //comando_servo = 4;
       servo_down = true; // 11
     }
+    servo_angulo(servo, comando_servo);
+    observador_tp3[accionControl] = comando_servo;
     //encolar(servo.read()-90, &u); // Resto 90° para centrar en 0°
 
   }

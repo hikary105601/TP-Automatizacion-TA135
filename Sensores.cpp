@@ -19,7 +19,7 @@ float get_angle_acceleration(sensors_event_t a, float desvio_a){
   float z = -a.acceleration.z; // vertical
   float angulo = atan2(y,z); // va de -pi a pi
 
-  return angulo - desvio_a; // 0 si componentes hacia abajo
+  return angulo - desvio_a;  // rad
 }
 
 float get_angle_filter(sensors_event_t a, sensors_event_t g, float last_filter, float desvio_a, float desvio_g){

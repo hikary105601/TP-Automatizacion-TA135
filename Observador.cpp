@@ -6,7 +6,8 @@ float A_d[2][2] = {{1.00,0.02}, {-2.32, 0.634}};
 float B_d[2] = {0, 1.455};
 //float C_d[2] = {1, 0};
 float L[2] = {0.7700, 1.9575}; // obs 4 veces más rápido que controlador
-
+*/
+/*
 // ---------- Matrices Observador Bias ----------
 float Ad_aug[3][3] = {
   {1.0000, 0.0200, 0},
@@ -18,7 +19,8 @@ float L_aug[3][2]={
   {0.4931, 0.1299},
   {-2.7330, 0.1917},
   {0.0956, 0.1352}  };
-   
+*/
+/*
 void actualizar_estimadas(float* datos_observador){
   float estimador[2];
   float A_aux[2]; // A_d x^_k
@@ -35,8 +37,8 @@ void actualizar_estimadas(float* datos_observador){
   }
   datos_observador[angEst] = estimador[0];
   datos_observador[velEst] = estimador[1];
-}
-
+}*/
+/*
 void act_est_aument(float* datos_observador){
   float A_aux[3] = {};
   float B_aux[3] = {};
@@ -61,7 +63,6 @@ void act_est_aument(float* datos_observador){
     datos_observador[fila] = A_aux[fila] + B_aux[fila] + L_aux[fila];
   }
 }
-
 */
 
 
@@ -72,10 +73,20 @@ void act_est_aument(float* datos_observador){
                       {0, 0, 1.0000, 0.0200},
                       {0, 0, -2.3200, 0.6342}};
 float B_tp [4] = {0, 0, 0, 0.0254};
-float L_tp[4][2] = {{0.3411, 0.3340}, 
-                 {0.1093, -0.1901},
-                 {0.0012, 0.3319},
-                 {1.6770, -2.2963}};
+float L_tp[4][2] = {  //polos x 4 4 2 4
+    {0.5691,   -0.5168},
+    {0.6335,   -1.0113},
+    {0.0626,    0.3241},
+   {-1.4010,   -4.7127}
+};
+
+/*
+{ //  todos los polos x4
+    {0.5674,   -0.3843},
+    {0.6243,   -0.8350},
+    {0.0853,    0.4140},
+   {-1.3530,   -3.7413}};
+*/
 
 
 void act_obs_tp(float* datos_observador){

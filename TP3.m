@@ -14,7 +14,6 @@ C = [1 0 0 0;
 D = 0;
 
 T = 0.02; %50Hz
-
 A_d = eye(4) + A*T;
 B_d = B*T;
 C_d = C;
@@ -34,10 +33,10 @@ s2 = -9.1467 - 5.6885i;
 s3 = -2.5716;
 s4 = -1; % muevo el polo para que no quede justo sobre el círculo unitario
 
-zL1 = exp(3* s1 * T);
-zL2 = exp(3 * s2 * T);
-zL3 = exp(2.5* s3 * T);
-zL4 = exp(3 * s4 * T);
+zL1 = exp(4 * s1 * T);
+zL2 = exp(4 * s2 * T);
+zL3 = exp(2 * s3 * T);
+zL4 = exp(4 * s4 * T);
 
-L = place(A_d', C_d', [zL1 zL2 zL3 zL4])';
-eig(A_d - L*C_d);
+L = place(A_d', C_d', [zL1 zL2 zL3 zL4])'
+eig(A_d - L*C_d)
