@@ -6,6 +6,7 @@ static float T = MICROS_50HZ / MICROS_EN_SEG;
 
 float K[4] = {2.2976, 0.9039, -169.8686, -10.7437}; 
 float F[2] = {-2.2976, 0};
+float KH[5] = {1.7232, 0.4972, -62.0035, -4.4415, -1.1488};
 
 float control_estados(varEstados_t* x){
   float u = 0;
@@ -28,6 +29,26 @@ float control_ref(varEstados_t* x, float* r){
   return p + r_aux;
 }
 
+float control_integral(float* x_aug, float* r){
+  float u = 0;
+  float r_aux = 0;
+
+  for (int i=0; i<2;i++){
+    r_aux += F[i]*r[i];
+  }
+  
+  for(int i=0;  i<5; i++){
+    u += KH[i]*x_aug[i];
+  }
+  return u + r_aux;
+}
+
+void actualizar_aug(varEstados_t* x, float* x_aug, float e){
+  for(int i=0; i<x->size; i++){
+    x_aug[i] = x->x_hat[i];
+  }
+  x_aug[x->size] += T*e; // error posicion
+}
 // =========== Práctica 8 ===========
 /*
 // K y H que conforman K_aumentado con acción integral

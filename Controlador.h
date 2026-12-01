@@ -6,6 +6,8 @@
 
 float control_estados(varEstados_t* x);
 float control_ref(varEstados_t* x, float* r);
+float control_integral(float* x_aug, float* r);
+void actualizar_aug(varEstados_t* x, float* x_aug, float e);
 
 /*
 // ========== Práctica 8 ==========

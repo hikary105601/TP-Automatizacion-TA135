@@ -42,8 +42,22 @@ L = place(A_d', C_d', [0.6 0.6 zL3 zL4])';
 eig(A_d - L*C_d);
 
 %% Controlador proporcional
-K = -place(A_d, B_d, [0.76 0.75 0.85 0.95]) %A-BK 
+K = -place(A_d, B_d, [0.76 0.75 0.85 0.95]); %A-BK 
 eig(A_d+B_d*K);
 
 %% Seguimiento referencia
-F = pinv(C * inv(eye(4)-(A_d+B_d*K)) * B_d)
+F = pinv(C * inv(eye(4)-(A_d+B_d*K)) * B_d);
+
+%% Acción integral
+% x_k+1 = |Ad    0| +  |Bd|[K H]|x_k|
+%         |-CdT  I|    |0 |     | q |
+% Ad 4x4, Cd 1x4 => 5x5 => 0 4x1, I 1x1
+aux1 = [0;0;0;0]; %2x1
+aux2 = eye(1);
+A_aug = [A_d aux1; -[1 0 0 0]*T aux2]; % C solo posición del carrito
+B_aug = [B_d; 0];
+
+% Pruebo mismos polos que proporcional + 0.96 para integral
+% Modifiqué los polos para que sean un poco más lentos
+KH = -place(A_aug, B_aug, [0.8 0.85 0.9 0.95 0.97])
+eig(A_aug + B_aug*KH);

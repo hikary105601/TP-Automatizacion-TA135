@@ -23,19 +23,15 @@ float filter_angle;
 float desvio_accel;
 float desvio_gyro;
 
-float referencia_d = 16.0;
-float referencia_p = 0.0;
+float ref_d = 16.0;
 float distancia;
 float posicion;
 float pos_anterior = 0.0;
-float r[2] = {8, 0};
-//float derivativo_acumulado;
-//float integral_acumulado;
+float r[2] = {8, 0}; // referencia de posición y ángulo
 
-//circular_t e = crear_cola(3); // posición de carrito
-//circular_t u_obs = crear_cola(3); // angulo de servo
 
 varEstados_t estados = crear_varEstados(4);
+float x_aug[5] ={};
 
 void setup() {
   Serial.begin(115200);
@@ -93,7 +89,7 @@ void loop() {
   if (t_actual - t_sonar >= MICROS_SONAR) {
     t_sonar += MICROS_SONAR;
     distancia = distancia_cm(sonar);
-    posicion = referencia_d - distancia;
+    posicion = ref_d - distancia;
   }
 
   if (t_actual - t_inicio_loop >= MICROS_50HZ) {
@@ -111,7 +107,10 @@ void loop() {
     pos_anterior = posicion;
 
     //estados.u = control_estados(&estados); // grados
-    estados.u = control_ref(&estados, r);
+    //estados.u = control_ref(&estados, r);
+    float e = r[0] - estados.x_hat[posEst]; //error posicion
+    actualizar_aug(&estados, x_aug, e);
+    estados.u = control_integral(x_aug, r);
     servo_angulo(servo, estados.u);
   }
 
