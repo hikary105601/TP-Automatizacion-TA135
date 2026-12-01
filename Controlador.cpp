@@ -29,18 +29,13 @@ float control_ref(varEstados_t* x, float* r){
   return p + r_aux;
 }
 
-float control_integral(float* x_aug, float* r){
+float control_integral(float* x_aug){
   float u = 0;
-  float r_aux = 0;
 
-  for (int i=0; i<2;i++){
-    r_aux += F[i]*r[i];
-  }
-  
   for(int i=0;  i<5; i++){
     u += KH[i]*x_aug[i];
   }
-  return u + r_aux;
+  return u;
 }
 
 void actualizar_aug(varEstados_t* x, float* x_aug, float e){

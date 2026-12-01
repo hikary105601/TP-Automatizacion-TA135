@@ -57,7 +57,7 @@ aux2 = eye(1);
 A_aug = [A_d aux1; -[1 0 0 0]*T aux2]; % C solo posición del carrito
 B_aug = [B_d; 0];
 
-% Pruebo mismos polos que proporcional + 0.96 para integral
+% Pruebo mismos polos que proporcional + 0.97 para integral
 % Modifiqué los polos para que sean un poco más lentos
 KH = -place(A_aug, B_aug, [0.8 0.85 0.9 0.95 0.97])
 eig(A_aug + B_aug*KH);

@@ -7,7 +7,7 @@ end
 data = load('servo-barra.mat');
 matriz_datos = squeeze(data.out.Prueba{1}.Values.Data);
 
-y_n   = matriz_datos(1,:); % ángulo barra actual
+y_n   = matriz_datos(1,:)*3.14/180; % ángulo barra actual
 u_n   = matriz_datos(2,:); % ángulo comandado a servo actual
 
 Ts = 0.02; % muestreo de 50 Hz (20 ms)
