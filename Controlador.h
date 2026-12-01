@@ -2,7 +2,13 @@
 #define Cotrolador_h
 
 #include "Herramientas.h"
+#include "Observador.h"
 
+float control_estados(varEstados_t* x);
+float control_ref(varEstados_t* x, float* r);
+
+/*
+// ========== Práctica 8 ==========
 enum variables_estado{
   ang_barra,
   vel_barra,
@@ -11,6 +17,7 @@ enum variables_estado{
 
 void actualizar_var_est(float* x_aug, float ang, float vel, float e);
 float control_anidado(float x_aug[3], float e);
+*/
 
 //float control_bilinear(circular_t e, circular_t u);
 float control_bilinear(float* e, float* u);

@@ -67,49 +67,60 @@ void act_est_aument(float* datos_observador){
 
 
  // ================= TP3 =================
+
+varEstados_t crear_varEstados(int size){
+  varEstados_t var;
+  var.size = size;
+  var.x = (float*) malloc(sizeof(float)*size);
+  var.x_hat = (float*) malloc(sizeof(float)*size);
+  var.u = 0;
+  return var;
+}
+
+void init_estados(varEstados_t estados){
+  for(int i=0; i<estados.size; i++){
+    estados.x[i] = 0;
+    estados.x_hat[i] = 0;
+  }
+  estados.u = 0.0;
+}
  
  float A_tp [4][4] = {{1.0000, 0.0200, 0, 0},
                       {0, 0.9486, -0.3364, 0},
                       {0, 0, 1.0000, 0.0200},
                       {0, 0, -2.3200, 0.6342}};
 float B_tp [4] = {0, 0, 0, 0.0254};
-float L_tp[4][2] = {  //polos x 4 4 2 4
-    {0.5691,   -0.5168},
-    {0.6335,   -1.0113},
-    {0.0626,    0.3241},
-   {-1.4010,   -4.7127}
-};
-
-/*
-{ //  todos los polos x4
-    {0.5674,   -0.3843},
-    {0.6243,   -0.8350},
-    {0.0853,    0.4140},
-   {-1.3530,   -3.7413}};
-*/
+float L_tp[4][2] = { 
+    {0.4437,   0.0000},
+    {0.7620,   -19.2860},
+    {0.0000,    0.2610},
+    {0.0000,   -2.5578}
+}; 
 
 
-void act_obs_tp(float* datos_observador){
+void actualizar_estimadas_tp(varEstados_t* datos){
   float A_aux[4] = {};
   float B_aux[4] = {};
   float L_aux[4] = {};
   float e_y[2];
-  e_y[0] = datos_observador[posReal] - datos_observador[posEst]; // posicion
-  e_y[1] = datos_observador[angReal] - datos_observador[angEst]; // angulo
+  e_y[0] = datos->x[posReal] - datos->x_hat[posEst]; // posicion
+  e_y[1] = datos->x[angReal] - datos->x_hat[angEst]; // angulo
+
 
   for(int fila=0; fila < 4; fila++){
     for(int col=0; col < 4; col++){ 
-      A_aux[fila] += A_tp[fila][col]*datos_observador[col];
+      A_aux[fila] += A_tp[fila][col]*datos->x_hat[col];
     }
 
-    B_aux[fila] = B_tp[fila]*datos_observador[accionControl];
+    B_aux[fila] = B_tp[fila]*datos->u;
     
     for(int col=0; col < 2; col++){ // L es 4x2
       L_aux[fila] += L_tp[fila][col]*e_y[col];
     }
   }
 
+
   for(int fila=0; fila < 4; fila++){
-    datos_observador[fila] = A_aux[fila] + B_aux[fila] + L_aux[fila];
+    datos->x_hat[fila] = A_aux[fila] + B_aux[fila] + L_aux[fila];
   }
 }

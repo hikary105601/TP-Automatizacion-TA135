@@ -86,7 +86,7 @@ y_bc = matriz_datos(1,:); % posición carrito (referencia-distancia)
 u_bc = matriz_datos(2,:); % ángulo barra deg
 
 y_bc = y_bc(1,350:end-60);
-u_bc = u_bc(1,350:end-60);
+u_bc = u_bc(1,350:end-60)*3.14/180;
 
 Ts = 0.02; % muestreo de 50 Hz (20 ms)
 num_muestras_bc = size(y_bc(:));

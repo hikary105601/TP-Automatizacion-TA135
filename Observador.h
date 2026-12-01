@@ -10,22 +10,35 @@ enum variables_observador{ // practica
   velReal,     // velocidad angular giroscopo
   accionControl
 };
+
+//void actualizar_estimadas(float* datos_observador);
+//void act_est_aument(float* datos_observador);
 */
 
-enum var_observador_tp3{ // TP3
-  posEst,      // posición carrito [cm]
-  velLinEst,      // velocidad carrito [cm/s?]
-  angEst,      // angulo de barra estimado [rad]
-  velAngEst,    // velocidad angular estimada [rad/s]
-  posReal,     // posicion sonar [cm]
-  angReal,     // angulo imu [rad]
-  accionControl // angulo servo [°]
+struct varEstados_t{
+  int size;
+  float* x; //pos, velLin, ang, velAng;
+  float* x_hat; //posEst, velLinEst, angEst, velAngEst;
+  float u;
 };
 
+enum estadoReal_t { // TP3
+  posReal = 0,     // posicion sonar [cm]
+  velLinReal,
+  angReal,     // angulo imu [rad]
+  velAngReal
+};
 
-void actualizar_estimadas(float* datos_observador);
-void act_est_aument(float* datos_observador);
+enum estadoEst_t {
+  posEst = 0,      // posición estimada carrito [cm]
+  velLinEst,   // velocidad estimada carrito [cm/s?]
+  angEst,      // angulo de barra estimado [rad]
+  velAngEst    // velocidad angular estimada [rad/s]
+};
 
-void act_obs_tp(float* datos_observador); // TP3
+varEstados_t crear_varEstados(int size);
+void init_estados(varEstados_t estados);
+
+void actualizar_estimadas_tp(varEstados_t *datos); // TP3
 
 #endif

@@ -4,6 +4,32 @@
 
 static float T = MICROS_50HZ / MICROS_EN_SEG;
 
+float K[4] = {2.2976, 0.9039, -169.8686, -10.7437}; 
+float F[2] = {-2.2976, 0};
+
+float control_estados(varEstados_t* x){
+  float u = 0;
+  for(int i=0;  i<4; i++){
+    u += K[i]*x->x_hat[i];
+  }
+  return u;
+}
+
+float control_ref(varEstados_t* x, float* r){
+  float p = 0;
+  float r_aux = 0;
+
+  for (int i=0; i<2;i++){
+    r_aux += F[i]*r[i];
+  }
+  for(int i=0;  i<4; i++){
+    p += K[i]*x->x_hat[i];
+  }
+  return p + r_aux;
+}
+
+// =========== Práctica 8 ===========
+/*
 // K y H que conforman K_aumentado con acción integral
 float K[2] = {-1.2328   -0.0746}; //-0.5897 -0.0402
 float H = 7.7035; // 3.8518;
@@ -14,7 +40,7 @@ void actualizar_var_est(float* x_aug, float ang, float vel, float e){
   x_aug[q] += T*e;
 }
 
-float control_anidado(float x_aug[3], float e){ 
+float control_anidado(float x_aug[3], float e){ // práctica 8
   return K[ang_barra]*x_aug[ang_barra] + K[vel_barra]*x_aug[vel_barra] + H*x_aug[q];
 }
 
@@ -26,6 +52,7 @@ float control_bilinear(float* e, float*  u){
   //--------- = ----------------------------------- con w_gc=11, cercana a frec natural
   // barra           z^2 - 0.6667 z - 0.3333
 }
+*/
 
 float control_p(float e0){ // error de posición en instante k
   float k_p = -1;//-1.5;

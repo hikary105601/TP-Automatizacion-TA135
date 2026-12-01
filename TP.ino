@@ -27,13 +27,15 @@ float referencia_d = 16.0;
 float referencia_p = 0.0;
 float distancia;
 float posicion;
-float derivativo_acumulado;
-float integral_acumulado;
+float pos_anterior = 0.0;
+float r[2] = {8, 0};
+//float derivativo_acumulado;
+//float integral_acumulado;
 
 //circular_t e = crear_cola(3); // posición de carrito
-circular_t u_obs = crear_cola(3); // angulo de servo
+//circular_t u_obs = crear_cola(3); // angulo de servo
 
-float observador_tp3[7] = {};
+varEstados_t estados = crear_varEstados(4);
 
 void setup() {
   Serial.begin(115200);
@@ -69,12 +71,13 @@ void setup() {
   desvio_gyro = suma_gyro / 100;
   desvio_accel = suma_accel / 100;
 
-  derivativo_acumulado = 0.0;
-  integral_acumulado = 0.0;
+  //derivativo_acumulado = 0.0;
+  //integral_acumulado = 0.0;
   
- // cola_init(&e);
-  cola_init(&u_obs);
+  //cola_init(&e);
+  //cola_init(&u_obs);
 
+  init_estados(estados);
 
   t_envio = 0;  // ciclo transferencia datos a simulink
   t_servo = 0;  // ciclo cuadradas servo
@@ -83,7 +86,6 @@ void setup() {
   t_inicio_loop = micros();
 }
 
-float error_barra=0;
 
 void loop() {
   t_actual = micros();
@@ -100,13 +102,20 @@ void loop() {
     mpu.getEvent(&a, &g, &temp);
     filter_angle = get_angle_filter(a, g, filter_angle, 0.0, 0.0); // rad
     
-    act_obs_tp(observador_tp3);
-    observador_tp3[posReal] = posicion;
-    observador_tp3[angReal] = filter_angle; // rad
-    //servo_angulo(servo, observador_tp3[accionControl]*180/3.14);
+    actualizar_estimadas_tp(&estados);
+    estados.x[posReal] = posicion;
+    estados.x[velLinReal] = (posicion - pos_anterior)/0.02;
+    estados.x[angReal] = filter_angle; // rad
+    estados.x[velAngReal] = -g.gyro.x;
+
+    pos_anterior = posicion;
+
+    //estados.u = control_estados(&estados); // grados
+    estados.u = control_ref(&estados, r);
+    servo_angulo(servo, estados.u);
   }
 
-
+    
   if(t_actual - t_servo >= MICROS_SERVO){ // cuadrada servos
     t_servo += MICROS_SERVO;
     float comando_servo;// grados
@@ -114,24 +123,27 @@ void loop() {
       comando_servo = -8;
       servo_up = false; // 01
     }else if(!servo_up && servo_down){ // 01
-      //comando_servo = -9;
       servo_down = false; // 00
     }else if(!servo_up && !servo_down){ // 00
       comando_servo = 5;
       servo_up = true; // 10
     }else if(servo_up && !servo_down){ // 10
-      //comando_servo = 4;
       servo_down = true; // 11
     }
-    servo_angulo(servo, comando_servo);
-    observador_tp3[accionControl] = comando_servo;
-    //encolar(servo.read()-90, &u); // Resto 90° para centrar en 0°
-
+    //servo_angulo(servo, comando_servo);
+    //estados.u = comando_servo;
   }
 
   if (t_actual - t_envio >= MICROS_ENVIO) {
     t_envio += MICROS_ENVIO;
-    matlab_send(observador_tp3,7);
+    float aux[9] = {};
+    for(int i=0; i<4;i++){
+      aux[i] = estados.x[i];
+      aux[i+4] = estados.x_hat[i];
+    }
+    aux[8] = estados.u;
+    matlab_send(aux,9);
+    
   }
 
 }
