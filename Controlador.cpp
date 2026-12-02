@@ -6,7 +6,7 @@ static float T = MICROS_50HZ / MICROS_EN_SEG;
 
 float K[4] = {2.2976, 0.9039, -169.8686, -10.7437}; 
 float F[2] = {-2.2976, 0};
-float KH[5] = {1.7232, 0.4972, -62.0035, -4.4415, -1.1488};
+float KH[5] = {1.4016,    0.4066,  -40.0592,   -2.8659,   -0.9191};
 
 float control_estados(varEstados_t* x){
   float u = 0;

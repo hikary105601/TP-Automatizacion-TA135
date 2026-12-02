@@ -107,11 +107,11 @@ void loop() {
     pos_anterior = posicion;
 
     //estados.u = control_estados(&estados); // proporcional
-    estados.u = control_ref(&estados, r); // seguimiento de referencias
+    //estados.u = control_ref(&estados, r); // seguimiento de referencias
     
-    //float e = r[0] - estados.x_hat[posEst]; //error posicion
-    //actualizar_aug(&estados, x_aug, e);
-    //estados.u = control_integral(x_aug); // acción integral
+    float e = r[0] - estados.x_hat[posEst]; //error posicion
+    actualizar_aug(&estados, x_aug, e);
+    estados.u = control_integral(x_aug); // acción integral
     
     servo_angulo(servo, estados.u);
   }
@@ -122,13 +122,13 @@ void loop() {
     float comando_servo;// grados
     if(servo_up && servo_down){ // 11
       //comando_servo = -8;
-      r[0] = -5;
+      r[0] = 0;
       servo_up = false; // 01
     }else if(!servo_up && servo_down){ // 01
       servo_down = false; // 00
     }else if(!servo_up && !servo_down){ // 00
       //comando_servo = 5;
-      r[0] = 5;
+      r[0] = 10;
       servo_up = true; // 10
     }else if(servo_up && !servo_down){ // 10
       servo_down = true; // 11

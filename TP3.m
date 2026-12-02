@@ -59,5 +59,5 @@ B_aug = [B_d; 0];
 
 % Pruebo mismos polos que proporcional + 0.97 para integral
 % Modifiqué los polos para que sean un poco más lentos
-KH = -place(A_aug, B_aug, [0.8 0.85 0.9 0.95 0.97])
+KH = -place(A_aug, B_aug, [0.84 0.85 0.9 0.95 0.97])
 eig(A_aug + B_aug*KH);

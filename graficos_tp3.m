@@ -3,7 +3,8 @@ close all;
 Ts = 0.02;
 
 %% Datos muestreados de planta real
-data1 = load('test_referencia.mat');
+data1 = load('test_integral_ref.mat');
+% 'test_referencia.mat'
 %'test_proporcional.mat'
 %'obs_tp3.mat'
 campos = fieldnames(data1);
@@ -34,7 +35,7 @@ if size(matriz_pos, 1) < size(matriz_pos, 2)
 end
 
 % Recorto inicio de toma de datos porque es ruidosa
-inicio_muestras = 7; % segundo en el que empezar a tomar
+inicio_muestras = 0.1; % segundo en el que empezar a tomar
 idx_inicio = round(inicio_muestras / Ts) + 2;
 
 % Extraer las señales individuales 
@@ -50,7 +51,7 @@ velAngEst   = matriz_velAng(:, 2);
 u           = matriz_u(:, 1);
 
 %% Simulación
-data2 = load('test_referencia_sim.mat');
+data2 = load('test_integral_ref_sim.mat');
 campos2 = fieldnames(data2);
 contenedor2 = data2.(campos2{1});
 
@@ -82,7 +83,7 @@ plot(tiempo2, u, 'LineWidth', 1.5); hold on;
 plot(tiempo2, u_sim, 'LineWidth', 1.5); 
 xlabel('Tiempo [s]');
 ylabel('Ángulo Servo [°]');
-title('Controlador Proporcional - Comparación u');
+title('Controlador Acción Integral - Comparación u');
 legend('real', 'simulada');
 grid on;
 hold off;
@@ -93,7 +94,7 @@ plot(tiempo2, posEst, 'LineWidth', 1.5);
 plot(tiempo2, pos_sim, 'LineWidth', 1.5); 
 xlabel('Tiempo [s]');
 ylabel('Posición [cm]');
-title('Controlador Proporcional - Comparación posición');
+title('Controlador Acción Integral  - Comparación posición');
 legend('real', 'estimada', 'simulada');
 grid on;
 hold off;
@@ -104,7 +105,7 @@ plot(tiempo2, velLinEst, 'LineWidth', 1.5);
 plot(tiempo2, velLin_sim, 'LineWidth', 1.5); 
 xlabel('Tiempo [s]');
 ylabel('Velocidad [cm/s]');
-title('Controlador Proporcional - Comparación velocidad');
+title('Controlador Acción Integral - Comparación velocidad');
 legend('real', 'estimada', 'simulada');
 grid on;
 hold off;
@@ -115,7 +116,7 @@ plot(tiempo2, angEst, 'LineWidth', 1.5);
 plot(tiempo2, ang_sim, 'LineWidth', 1.5); 
 xlabel('Tiempo [s]');
 ylabel('Ángulo Barra [rad]');
-title('Controlador Proporcional - Comparación ángulo');
+title('Controlador Acción Integral - Comparación ángulo');
 legend('real', 'estimada', 'simulada');
 grid on;
 hold off;
@@ -126,7 +127,15 @@ plot(tiempo2, velAngEst, 'LineWidth', 1.5);
 plot(tiempo2, velAng_sim, 'LineWidth', 1.5); 
 xlabel('Tiempo [s]');
 ylabel('Velocidad angular Barra [rad/s]');
-title('Controlador Proporcional - Comparación Velocidad Angular');
+title('Controlador Acción Integral - Comparación Velocidad Angular');
 legend('real', 'estimada', 'simulada');
 grid on;
 hold off;
+
+
+%% Para integrador
+
+info = stepinfo(posReal, tiempo2)
+
+sobrepico_porcentaje = info.Overshoot      % Sobrepico (%)
+tiempo_establecimiento = info.SettlingTime % Tiempo al 2% (segundos)
